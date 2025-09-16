@@ -222,10 +222,41 @@ public class TodoControllerTests {
 
     }
 
+    @Test
+    void should_delete_todo_when_todo_exists() throws Exception {
+        // Given a todo exists with id "123"
+        Todo todo = new Todo("123", "Buy snacks", false);
+        todoRepository.save(todo);
+
+        // When a client DELETEs /todos/123
+        MockHttpServletRequestBuilder deleteRequest = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/todos/123");
+
+        // Then respond 204 No Content
+        mockMvc.perform(deleteRequest)
+                .andExpect(status().isNoContent());
+
+        // And the todo with id "123" is removed from storage
+        MockHttpServletRequestBuilder getRequest = get("/todos/123");
+        mockMvc.perform(getRequest)
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void should_return_404_when_delete_non_existing_todo() throws Exception {
+        // Given no todo exists with id "999"
+        // (database is cleaned in @BeforeEach)
+
+        // When a client DELETEs /todos/999
+        MockHttpServletRequestBuilder deleteRequest = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/todos/999");
+
+        // Then respond 404 Not Found
+        mockMvc.perform(deleteRequest)
+                .andExpect(status().isNotFound());
+    }
 
     @Test
     void should_allow_cors() throws Exception {
-        MockHttpServletRequestBuilder request = options("/todos/")
+        MockHttpServletRequestBuilder request = options("/todos")
                 .header("Access-Control-Request-Method", "GET", "POST", "PUT", "DELETE")
                 .header("Origin", "http://localhost:3000");
 

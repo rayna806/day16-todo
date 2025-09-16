@@ -50,4 +50,11 @@ public class TodoService {
                 })
                 .orElseThrow(() -> new IllegalArgumentException("Todo not found with id: " + id));
     }
+
+    public void delete(String id) {
+        if (!todoRepository.existsById(id)) {
+            throw new IllegalArgumentException("Todo not found with id: " + id);
+        }
+        todoRepository.deleteById(id);
+    }
 }
