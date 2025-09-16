@@ -10,8 +10,12 @@ import java.util.List;
 @RestController
 @RequestMapping("/todos")
 class TodoController {
-    @Autowired
-    private TodoRepository todoRepository;
+    private final TodoRepository todoRepository;
+
+    public TodoController(TodoRepository todoRepository) {
+        this.todoRepository = todoRepository;
+    }
+
     @GetMapping
     List<Todo> index() {
         return todoRepository.findAll();
